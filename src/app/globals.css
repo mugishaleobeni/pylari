@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-crisp: #FFFFFF;
+  --color-alabaster: #F7F9FC;
+  --color-silver: #B7C1CC;
+  --color-cobalt: #315BCE;
+  --color-cobalt-bright: #4C76E8;
+  --color-navy: #17264F;
+
+  --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+  --font-brand: "Iceland", sans-serif;
+}
+
+:root {
+  --crisp: #FFFFFF;
+  --alabaster: #F7F9FC;
+  --silver: #B7C1CC;
+  --cobalt: #315BCE;
+  --cobalt-bright: #4C76E8;
+  --navy: #17264F;
+}
+
+html {
+  background-color: var(--navy);
+  color: var(--crisp);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: transparent;
+  color: var(--crisp);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fixed Infinite-Resolution SVG Wallpaper + Hard-Light Blue Ribbon Overlay */
+.wallpaper-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -10;
+  isolation: isolate;
+  pointer-events: none;
+  background-color: #17264F;
+  background-image: url("/bg/wallpaper_dark.svg");
+  background-size: cover;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+}
+
+.wallpaper-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    64deg,
+    rgb(0, 53, 95) 0%,
+    rgb(0, 47, 108) 44.5%,
+    rgb(2, 0, 108) 100%
+  );
+  mix-blend-mode: hard-light;
+  pointer-events: none;
+}
+
+/* Approved Floating Frosted Glass Navigation over Fixed Cobalt-Wave Wallpaper */
+.glass-frosted-nav {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(23, 38, 79, 0.44) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(49, 91, 206, 0.22),
+    0 18px 40px -16px rgba(10, 20, 52, 0.55);
+}
+
+/* Frosted & Liquid Glass Project Hub Container */
+.glass-hub-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(23, 38, 79, 0.46) 0%,
+    rgba(23, 38, 79, 0.62) 60%,
+    rgba(14, 26, 62, 0.72) 100%
+  );
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid rgba(183, 193, 204, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(49, 91, 206, 0.28),
+    0 34px 80px -20px rgba(8, 16, 44, 0.62);
+}
+
+/* Frosted Pill Button over Fixed Cobalt-Wave Wallpaper */
+.glass-pill {
+  background: rgba(23, 38, 79, 0.56);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 16px 32px -10px rgba(8, 16, 44, 0.55);
+}
+
+.glass-pill:hover {
+  background: rgba(49, 91, 206, 0.62);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+/* Blurred Frosted-Glass Block Reveal Curtain */
+.frosted-reveal-block {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(183, 193, 204, 0.24) 48%,
+    rgba(49, 91, 206, 0.36) 100%
+  );
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 12px 30px -10px rgba(10, 20, 52, 0.45);
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env*.local
+
+# Local scratch notes
+imp
+.DS_Store
