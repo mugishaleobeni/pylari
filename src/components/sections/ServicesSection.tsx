@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
@@ -23,7 +23,7 @@ import {
 import { PYLARIX_SERVICES, ServiceIconKey } from "@/data/services";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const AUTO_INTERVAL_MS = 4500;
+const AUTO_INTERVAL_MS = 5500;
 const WHATSAPP_BASE = "https://wa.me/250781963981";
 
 function renderServiceIcon(iconKey: ServiceIconKey, className = "h-5 w-5") {
@@ -48,14 +48,39 @@ function renderServiceIcon(iconKey: ServiceIconKey, className = "h-5 w-5") {
 }
 
 export function ServicesSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReduced = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
 
-  const shouldAutoPlay = !prefersReduced && !isPaused && !isHovered;
+  // Track desktop breakpoint so mobile accordion never auto-jumps under user's thumb
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
-  // Auto-cycle smoothly from 01 -> 08
+  // Track viewport visibility so zero timers or animations run when off-screen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const shouldAutoPlay =
+    isDesktop && isInView && !prefersReduced && !isPaused && !isHovered;
+
+  // Smooth desktop-only in-viewport auto-cycling 01 -> 08
   useEffect(() => {
     if (!shouldAutoPlay) return;
     const timer = window.setInterval(() => {
@@ -81,6 +106,7 @@ export function ServicesSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       aria-label="Pylarix Services"
       className="relative flex min-h-[100svh] w-full flex-col items-center justify-center px-4 py-24 sm:px-6 lg:px-10"
@@ -98,24 +124,24 @@ export function ServicesSection() {
             Services Built Around Your Business
           </h2>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-crisp/80 sm:text-[16px]">
-            Eight specialized engineering and design disciplines — automatically
-            cycling below, or select any service to explore its capabilities.
+            Eight specialized engineering and design disciplines — select any
+            service to explore its capabilities.
           </p>
         </div>
 
         {/* ============================================================ */}
-        {/* DESKTOP INTERACTIVE SPLIT SHOWCASE (lg+)                     */}
+        {/* DESKTOP INTERACTIVE SPLIT SHOWCASE (lg+) — ZERO LAYOUT SHIFT */}
         {/* ============================================================ */}
         <div
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           className="hidden grid-cols-12 items-stretch gap-6 lg:grid"
         >
-          {/* Left Frosted Service Index Rail (01 -> 08) */}
+          {/* Left Frosted Service Index Rail (01 -> 08) — Pure CSS zero-reflow */}
           <div
             data-aos="fade-right"
             data-aos-delay="80"
-            className="glass-hub-panel col-span-5 flex flex-col justify-between rounded-[28px] p-4"
+            className="glass-hub-panel col-span-5 flex flex-col justify-center rounded-[28px] p-4"
           >
             <div className="flex flex-col gap-1">
               {PYLARIX_SERVICES.map((service, idx) => {
@@ -126,20 +152,12 @@ export function ServicesSection() {
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     aria-current={isActive ? "true" : undefined}
-                    className={`group relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl px-4 py-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crisp ${
+                    className={`group relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border px-4 py-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crisp ${
                       isActive
-                        ? "text-crisp"
-                        : "text-crisp/70 hover:bg-crisp/[0.06] hover:text-crisp"
+                        ? "border-crisp/25 bg-crisp/14 text-crisp shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                        : "border-transparent bg-transparent text-crisp/70 hover:bg-crisp/[0.06] hover:text-crisp"
                     }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="service-active-bg"
-                        transition={{ duration: 0.34, ease: EASE_OUT }}
-                        className="absolute inset-0 -z-10 rounded-2xl border border-crisp/25 bg-crisp/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
-                      />
-                    )}
-
                     <span
                       className={`font-sans text-xs font-semibold tabular-nums tracking-wider ${
                         isActive ? "text-crisp" : "text-silver/70"
@@ -149,7 +167,7 @@ export function ServicesSection() {
                     </span>
 
                     <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200 ${
                         isActive
                           ? "border-crisp/30 bg-cobalt text-crisp shadow-sm"
                           : "border-crisp/15 bg-crisp/[0.06] text-silver group-hover:text-crisp"
@@ -162,11 +180,15 @@ export function ServicesSection() {
                       {service.shortTitle}
                     </span>
 
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-crisp shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
-                    )}
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full transition-opacity duration-200 ${
+                        isActive
+                          ? "bg-crisp opacity-100 shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+                          : "bg-crisp opacity-0"
+                      }`}
+                    />
 
-                    {/* Auto-cycle progress bar along active item bottom edge */}
+                    {/* GPU-composited progress bar along active item bottom edge */}
                     {isActive && shouldAutoPlay && (
                       <motion.span
                         key={`progress-${activeIndex}`}
@@ -177,7 +199,7 @@ export function ServicesSection() {
                           ease: "linear",
                         }}
                         style={{ transformOrigin: "left" }}
-                        className="pointer-events-none absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-cobalt-bright via-crisp to-crisp"
+                        className="pointer-events-none absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-cobalt-bright via-crisp to-crisp will-change-transform"
                       />
                     )}
                   </button>
@@ -186,7 +208,7 @@ export function ServicesSection() {
             </div>
           </div>
 
-          {/* Right Frosted & Liquid Glass Detail Stage */}
+          {/* Right Frosted & Liquid Glass Detail Stage — Fixed Height (Zero Heartbeat) */}
           <div
             data-aos="fade-left"
             data-aos-delay="140"
@@ -250,15 +272,16 @@ export function ServicesSection() {
               </div>
             </div>
 
-            {/* Animated Active Service Body */}
-            <div className="my-auto py-8">
-              <AnimatePresence mode="wait">
+            {/* Locked-Height Cross-Fade Stage (Zero vertical reflow across all 8 services) */}
+            <div className="relative min-h-[395px] overflow-hidden py-7">
+              <AnimatePresence initial={false} mode="popLayout">
                 <motion.div
                   key={activeService.id}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.34, ease: EASE_OUT }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28, ease: EASE_OUT }}
+                  className="w-full will-change-transform"
                 >
                   <h3 className="font-sans text-3xl font-semibold tracking-tight text-crisp xl:text-[34px]">
                     {activeService.number}. {activeService.title}
@@ -277,7 +300,7 @@ export function ServicesSection() {
                       {activeService.capabilities.map((cap) => (
                         <div
                           key={cap}
-                          className="flex items-center gap-2.5 rounded-2xl border border-crisp/14 bg-crisp/[0.06] px-4 py-3 text-[13.5px] font-medium text-crisp/95 backdrop-blur-sm"
+                          className="flex items-center gap-2.5 rounded-2xl border border-crisp/14 bg-crisp/[0.06] px-4 py-3 text-[13.5px] font-medium text-crisp/95"
                         >
                           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cobalt text-crisp">
                             <Check className="h-3 w-3 stroke-[2.5]" />
@@ -332,7 +355,7 @@ export function ServicesSection() {
         </div>
 
         {/* ============================================================ */}
-        {/* MOBILE & TABLET EXPANDABLE FROSTED ACCORDION (< lg)          */}
+        {/* MOBILE & TABLET MANUAL ACCORDION (< lg) — NEVER AUTO-JUMPS   */}
         {/* ============================================================ */}
         <div
           data-aos="fade-up"
@@ -352,12 +375,9 @@ export function ServicesSection() {
               >
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsPaused(true);
-                    setActiveIndex(idx);
-                  }}
+                  onClick={() => setActiveIndex(idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left"
+                  className="flex min-h-[60px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-semibold tabular-nums text-silver">
@@ -389,7 +409,7 @@ export function ServicesSection() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.28, ease: EASE_OUT }}
+                      transition={{ duration: 0.25, ease: EASE_OUT }}
                       className="overflow-hidden"
                     >
                       <div className="border-t border-crisp/15 px-4 pb-5 pt-4">
@@ -437,4 +457,3 @@ export function ServicesSection() {
     </section>
   );
 }
-
