@@ -28,7 +28,7 @@ export function FrostedBlockReveal({
 
   return (
     <span
-      className={`relative inline-block overflow-hidden rounded-xl px-2 py-0.5 align-bottom ${className}`}
+      className={`relative inline-block max-w-full overflow-hidden rounded-xl px-1.5 py-0.5 align-bottom sm:px-2 ${className}`}
     >
       {/* Revealed Text */}
       <motion.span

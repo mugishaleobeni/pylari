@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutGrid,
@@ -283,21 +284,32 @@ export function ProductsHubSection() {
                 ))}
               </div>
 
-              <div className="mt-7 flex items-center justify-end gap-3">
+              <div className="mt-7 flex flex-wrap items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSelectedItem(null)}
-                  className="rounded-xl border border-crisp/20 bg-crisp/10 px-4 py-2.5 text-[13px] font-medium text-crisp transition-colors hover:bg-crisp/18"
+                  className="min-h-[44px] rounded-xl border border-crisp/20 bg-crisp/10 px-4 py-2.5 text-[13px] font-medium text-crisp transition-colors hover:bg-crisp/18"
                 >
                   Close
                 </button>
+                {(selectedItem.id === "exbos" ||
+                  selectedItem.id === "zee-downloader") && (
+                  <Link
+                    href={`/products/${selectedItem.id}`}
+                    onClick={() => setSelectedItem(null)}
+                    className="glass-pill inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-medium text-crisp"
+                  >
+                    <span>Product Page</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
                 <a
                   href={`${WHATSAPP_BASE}?text=${encodeURIComponent(
                     `Hello Pylarix, I would like to learn more about ${selectedItem.name}.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-crisp px-5 py-2.5 text-[13px] font-semibold text-navy shadow-lg transition-transform hover:bg-alabaster active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-crisp px-5 py-2.5 text-[13px] font-semibold text-navy shadow-lg transition-transform hover:bg-alabaster active:scale-[0.97]"
                 >
                   <span>Let&apos;s Talk</span>
                   <ArrowUpRight className="h-4 w-4 stroke-[2]" />

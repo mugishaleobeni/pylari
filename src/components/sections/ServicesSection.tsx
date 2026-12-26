@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Globe,
@@ -308,15 +309,24 @@ export function ServicesSection() {
                 ))}
               </div>
 
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-crisp px-5 py-2.5 text-[13.5px] font-semibold text-navy shadow-[0_12px_26px_-8px_rgba(8,16,44,0.5)] transition-all duration-150 hover:bg-alabaster active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crisp"
-              >
-                <span>Let&apos;s Talk</span>
-                <ArrowUpRight className="h-4 w-4 stroke-[2]" />
-              </a>
+              <div className="flex items-center gap-2.5">
+                <Link
+                  href={`/services/${activeService.slug}`}
+                  className="glass-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium text-crisp transition-all active:scale-[0.97]"
+                >
+                  <span>Full Guide</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-crisp px-5 py-2.5 text-[13.5px] font-semibold text-navy shadow-[0_12px_26px_-8px_rgba(8,16,44,0.5)] transition-all duration-150 hover:bg-alabaster active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crisp"
+                >
+                  <span>Let&apos;s Talk</span>
+                  <ArrowUpRight className="h-4 w-4 stroke-[2]" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -397,15 +407,24 @@ export function ServicesSection() {
                             </div>
                           ))}
                         </div>
-                        <a
-                          href={mobileWa}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-crisp px-4 py-2.5 text-[13.5px] font-semibold text-navy"
-                        >
-                          <span>Let&apos;s Talk About {service.shortTitle}</span>
-                          <ArrowUpRight className="h-4 w-4" />
-                        </a>
+                        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+                          <a
+                            href={mobileWa}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-crisp px-4 py-2.5 text-[13.5px] font-semibold text-navy"
+                          >
+                            <span>Let&apos;s Talk</span>
+                            <ArrowUpRight className="h-4 w-4" />
+                          </a>
+                          <Link
+                            href={`/services/${service.slug}`}
+                            className="glass-pill inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13.5px] font-medium text-crisp"
+                          >
+                            <span>Full Guide</span>
+                            <ArrowUpRight className="h-4 w-4" />
+                          </Link>
+                        </div>
                       </div>
                     </motion.div>
                   )}
